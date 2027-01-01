@@ -23,7 +23,7 @@ function release(tag) {
 
 test("offers the correct installer from the confirmed newer stable version", async ({ mock }) => {
   mock.method(globalThis, "fetch", async (url, options) => {
-    assert.equal(url, "https://api.github.com/repos/pooka-dev/pooka-downloads/releases/latest");
+    assert.equal(url, "https://api.github.com/repos/doooss/pooka/releases/latest");
     assert.equal(options.credentials, "omit");
     assert.equal(options.redirect, "error");
     assert.equal(options.headers.Authorization, undefined);

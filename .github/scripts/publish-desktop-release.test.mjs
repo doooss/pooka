@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { publishDesktopRelease } from './publish-desktop-release.mjs';
 
 const tag = 'v0.9.0';
-const repo = 'pooka-dev/pooka-downloads';
+const repo = 'doooss/pooka';
 const mac = 'pooka-macos-arm64.dmg';
 const win = 'pooka-windows-x64.exe';
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -16,14 +16,14 @@ function draft() {
   return { isDraft: true, isPrerelease: false, assets: [] };
 }
 
-function fixture(t, { newer = false } = {}) {
+function fixture(t, { newer = false, initialRelease = null } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'pooka-public-release-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const outgoing = join(dir, 'public-assets');
   const candidate = join(dir, 'candidate');
   const checksums = join(dir, 'SHA256SUMS');
   mkdirSync(candidate);
-  const state = { release: null, failUpload: false, promotions: [] };
+  const state = { release: initialRelease, failUpload: false, promotions: [] };
 
   function gh(...args) {
     if (args[0] === 'api') {
@@ -41,7 +41,6 @@ function fixture(t, { newer = false } = {}) {
       case 'view':
         return JSON.stringify(state.release);
       case 'upload':
-        assert.ok(state.release.isDraft);
         for (const file of args.slice(5)) {
           const name = basename(file);
           assert.ok(!state.release.assets.some((asset) => asset.name === name));
@@ -50,7 +49,7 @@ function fixture(t, { newer = false } = {}) {
         }
         break;
       case 'edit':
-        assert.equal(state.release.assets.length, 4);
+        assert.ok(state.release.assets.length >= 4);
         assert.ok(args.includes('--draft=false'));
         state.release.isDraft = false;
         state.promotions.push(args.at(-1));
@@ -79,11 +78,35 @@ test('resumes an incomplete draft, publishes fixed asset names together, and tol
   assert.deepEqual(state.promotions, []);
   state.failUpload = false;
   await publish();
-  assert.deepEqual(state.release.assets.map(({ name }) => name), [mac, win, 'SHA256SUMS', 'THIRD_PARTY_NOTICES.md']);
-  assert.equal(readFileSync(join(outgoing, 'SHA256SUMS'), 'utf8'), `${sha256('mac')}  ${mac}\n${sha256('win')}  ${win}\n`);
+  assert.deepEqual(state.release.assets.map(({ name }) => name), [mac, win, 'SHA256SUMS-latest', 'THIRD_PARTY_NOTICES.md']);
+  assert.equal(readFileSync(join(outgoing, 'SHA256SUMS-latest'), 'utf8'), `${sha256('mac')}  ${mac}\n${sha256('win')}  ${win}\n`);
   assert.deepEqual(state.promotions, ['--latest=true']);
   await publish();
   assert.deepEqual(state.promotions, ['--latest=true']);
+});
+
+test('attaches fixed-name assets to an already-published source release while keeping existing assets', async (t) => {
+  const { state, publish } = fixture(t, {
+    initialRelease: {
+      isDraft: false,
+      isPrerelease: false,
+      assets: [
+        { name: `pooka-${tag.slice(1)}-macos-arm64.dmg`, state: 'uploaded', digest: `sha256:${sha256('mac')}` },
+        { name: 'SHA256SUMS', state: 'uploaded', digest: `sha256:${sha256('versioned')}` },
+        { name: 'THIRD_PARTY_NOTICES.md', state: 'uploaded', digest: `sha256:${sha256('notices')}` },
+      ],
+    },
+  });
+  await publish();
+  assert.deepEqual(state.promotions, []);
+  assert.deepEqual(state.release.assets.map(({ name }) => name), [
+    `pooka-${tag.slice(1)}-macos-arm64.dmg`,
+    'SHA256SUMS',
+    'THIRD_PARTY_NOTICES.md',
+    mac,
+    win,
+    'SHA256SUMS-latest',
+  ]);
 });
 
 test('keeps a newer published version as latest when archiving an older version', async (t) => {

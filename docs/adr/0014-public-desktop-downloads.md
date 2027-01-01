@@ -20,3 +20,7 @@
 ## 2026-12-06 서명 공개 보류
 
 서명 자격이 없어 `pooka-downloads`의 서명 설치 파일 공개와 **Publish verified desktop stable**은 보류한다. 그동안 소스 저장소 릴리스의 서명 없는 테스트 설치 파일이 배포 경로다. [서명 없는 배포 유지](0013-local-xlsx-and-stable-release.md#2026-12-06-서명-없는-배포-유지)
+
+## 2027-01-01 개인 계정 이관 및 릴리스 일원화
+
+프로젝트 저장소를 `pooka-dev` 조직에서 개인 계정(`doooss/pooka`)으로 이관하면서, 이미 공개 저장소가 된 `doooss/pooka`의 GitHub Releases로 서명본·테스트본 배포 채널을 일원화한다. 비어 있던 `pooka-dev/pooka-downloads`는 비공개로 전환 후 아카이브한다. 앱 업데이트 채널(`desktop/release-channel.json`)과 **Publish verified desktop stable**은 `doooss/pooka` 릴리스의 고정 파일명(`pooka-macos-arm64.dmg`, `pooka-windows-x64.exe`, `SHA256SUMS-latest`)을 직접 사용한다.

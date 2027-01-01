@@ -24,9 +24,9 @@ async function prepareAssets(tag, candidate, checksums, destination) {
     expected.set(installer, `sha256:${digest}`);
     sums.push(`${digest}  ${installer}`);
   }
-  await writeFile(join(destination, 'SHA256SUMS'), `${sums.join('\n')}\n`);
+  await writeFile(join(destination, 'SHA256SUMS-latest'), `${sums.join('\n')}\n`);
   await rename(join(candidate, 'THIRD_PARTY_NOTICES.md'), join(destination, 'THIRD_PARTY_NOTICES.md'));
-  for (const name of ['SHA256SUMS', 'THIRD_PARTY_NOTICES.md']) {
+  for (const name of ['SHA256SUMS-latest', 'THIRD_PARTY_NOTICES.md']) {
     const content = await readFile(join(destination, name));
     expected.set(name, `sha256:${createHash('sha256').update(content).digest('hex')}`);
   }
@@ -36,10 +36,13 @@ async function prepareAssets(tag, candidate, checksums, destination) {
 function missingAssets(release, expected) {
   if (release.isPrerelease !== false) throw Error('Expected a stable release in the download repository');
   const missing = new Set(expected.keys());
+  const seen = new Set();
   for (const asset of release.assets) {
-    if (asset.state !== 'uploaded' || !missing.has(asset.name) || asset.digest !== expected.get(asset.name)) {
+    if (!expected.has(asset.name)) continue;
+    if (asset.state !== 'uploaded' || seen.has(asset.name) || asset.digest !== expected.get(asset.name)) {
       throw Error(`Unexpected or mismatched public asset: ${asset.name}`);
     }
+    seen.add(asset.name);
     missing.delete(asset.name);
   }
   return [...missing];
@@ -55,22 +58,20 @@ export async function publishDesktopRelease(tag, candidate, checksums, destinati
 
   if (!releases.some((release) => release.tag_name === tag)) {
     gh('release', 'create', tag, '--repo', repository, '--draft', '--title', `pooka ${tag.slice(1)}`,
-      '--notes', 'Stable installers for macOS (Apple Silicon) and Windows (x64). Installer checksums are listed in SHA256SUMS.');
+      '--notes', 'Stable installers for macOS (Apple Silicon) and Windows (x64). Installer checksums are listed in SHA256SUMS-latest.');
   }
   const release = readRelease();
   const missing = missingAssets(release, expected);
-  if (!release.isDraft) {
-    if (missing.length > 0) throw Error(`The published release is missing ${missing.join(', ')}`);
-    return;
-  }
   if (missing.length > 0) {
     gh('release', 'upload', tag, '--repo', repository, ...missing.map((name) => join(destination, name)));
   }
   if (missingAssets(readRelease(), expected).length > 0) throw Error('Public release uploads are incomplete');
 
-  const newerPublished = releases.some((item) => !item.draft && !item.prerelease &&
-    isStableTag(item.tag_name) && compareStableTags(item.tag_name, tag) > 0);
-  gh('release', 'edit', tag, '--repo', repository, '--draft=false', `--latest=${!newerPublished}`);
+  if (release.isDraft) {
+    const newerPublished = releases.some((item) => !item.draft && !item.prerelease &&
+      isStableTag(item.tag_name) && compareStableTags(item.tag_name, tag) > 0);
+    gh('release', 'edit', tag, '--repo', repository, '--draft=false', `--latest=${!newerPublished}`);
+  }
 }
 
 if (import.meta.main) {

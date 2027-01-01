@@ -8,7 +8,7 @@ const { version: appVersion } = require("./package.json");
 const MANIFEST = "bundled-skills.json";
 const skill = (id) => `backend/skills/${id}/SKILL.md`;
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
-const pookaSource = "https://github.com/pooka-dev/pooka";
+const pookaSource = "https://github.com/doooss/pooka";
 
 const diagramExamples = {
   architecture: "web-app.architecture.json",

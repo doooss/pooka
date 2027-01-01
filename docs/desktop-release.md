@@ -4,15 +4,15 @@ Prepare the signed macOS arm64 DMG and Windows x64 NSIS installer from the same 
 
 ## Public download links
 
-The `pooka-dev/pooka` source repo owns the source and acceptance evidence. The public `pooka-dev/pooka-downloads` repo archives the signed installers, SHA256SUMS and third-party notices for every stable tag. GitHub Releases serves each file up to its per-file limit of 2 GiB (exclusive). A landing page on GitHub Pages can use the same links as plain HTML anchors. Publishing changes the latest download without redeploying the page. [Distribution decision](adr/0014-public-desktop-downloads.md) · [GitHub Releases assets](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) · [Latest asset links](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases)
+The `doooss/pooka` repository owns the source, acceptance evidence, and public GitHub Releases for every stable tag (including signed installers, checksums, and third-party notices). GitHub Releases serves each file up to its per-file limit of 2 GiB (exclusive). A landing page can use the fixed `releases/latest/download` links as plain HTML anchors. Publishing changes the latest download without redeploying the page. [Distribution decision](adr/0014-public-desktop-downloads.md) · [GitHub Releases assets](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) · [Latest asset links](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases)
 
 | Platform | Fixed link |
 | --- | --- |
-| macOS Apple Silicon | [pooka-macos-arm64.dmg](https://github.com/pooka-dev/pooka-downloads/releases/latest/download/pooka-macos-arm64.dmg) |
-| Windows x64 | [pooka-windows-x64.exe](https://github.com/pooka-dev/pooka-downloads/releases/latest/download/pooka-windows-x64.exe) |
-| Releases and checksums by version | [All stable releases](https://github.com/pooka-dev/pooka-downloads/releases) |
+| macOS Apple Silicon | [pooka-macos-arm64.dmg](https://github.com/doooss/pooka/releases/latest/download/pooka-macos-arm64.dmg) |
+| Windows x64 | [pooka-windows-x64.exe](https://github.com/doooss/pooka/releases/latest/download/pooka-windows-x64.exe) |
+| Releases and checksums by version | [All stable releases](https://github.com/doooss/pooka/releases) |
 
-In the `pooka-dev` organization's **Installed GitHub Apps**, include `pooka-downloads` in the installation of the existing release app. The publisher uses `RELEASE_APP_ID` and `RELEASE_APP_PRIVATE_KEY` from the source repo to mint a short-lived `Contents: write` token for the download repo. The downloads repo needs an initial default branch so GitHub can create release tags. Its tags point to that repo. The private acceptance receipts tie each installer to its actual source commit. [GitHub App workflow authentication](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/making-authenticated-api-requests-with-a-github-app-in-a-github-actions-workflow)
+**Publish verified desktop stable** uses the workflow's built-in `GITHUB_TOKEN` (`contents: write`) to verify the versioned installers on the stable tag and attach the fixed-name installers and `SHA256SUMS-latest` to the same release. The acceptance receipts tie each installer to its actual source commit.
 
 ## Build and qualify each installer
 
@@ -36,7 +36,7 @@ Until the signing identities exist, every published stable release carries unsig
 
 - The workflow file must exist at the release tag. For a release created before it landed, run it manually with the tag.
 - Canary pre-releases are skipped because their `package.json` still holds the previous stable version.
-- These `-test` files are public on the source repository's release page. Signed downloads stay in `pooka-downloads`.
+- These `-test` files are public on `doooss/pooka`'s release page. Signed fixed-name downloads (`pooka-macos-arm64.dmg`, `pooka-windows-x64.exe`) are attached to the same release after verification.
 - **Publish verified desktop stable** downloads only the exact signed names below, so the `-test` files never enter signature verification.
 
 The [README](../README.md#install-the-desktop-app) explains the first-launch confirmation on macOS and Windows for these builds.
@@ -64,7 +64,7 @@ A failing platform leaves the public channel at its previous stable version. Rer
 
 ## VeilKit distribution
 
-`desktop/veilkit-lock.json` pins the source commit and Python version. The staged runtime records its wheel name and hash in `veilkit-bundle.json`. If an available public registry artifact replaces the source build, pin the registry hash and run the same detector and room vault interoperability checks. Python users install the VeilKit core from its release channel. [VeilKit release workflow](https://github.com/pooka-dev/veilkit-oss/blob/main/RELEASING.md)
+`desktop/veilkit-lock.json` pins the source commit and Python version. The staged runtime records its wheel name and hash in `veilkit-bundle.json`. If an available public registry artifact replaces the source build, pin the registry hash and run the same detector and room vault interoperability checks. Python users install the VeilKit core from its release channel. [VeilKit release workflow](https://github.com/doooss/veilkit/blob/main/RELEASING.md)
 
 The desktop build selects the stable VeilKit pin by default. For a local candidate build, set `POOKA_VEILKIT_PIN=qualification` and point `POOKA_VEILKIT_SOURCE` to the local VeilKit Git checkout containing the commit in `desktop/veilkit-qualification-lock.json`. Staging verifies the candidate wheel's SHA-256 and writes the selected version to the desktop manifest. Run the standard desktop smoke test with the same pin to check the installed version. The signed release script explicitly selects the stable pin.
 

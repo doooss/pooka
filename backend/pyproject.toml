@@ -61,7 +61,7 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-veilkit = { git = "https://github.com/pooka-dev/veilkit-oss.git", rev = "806320c66a3bb8ad29d1ec5d0e52d99fc180e1fe", subdirectory = "packages/veilkit" }
+veilkit = { git = "https://github.com/doooss/veilkit.git", rev = "806320c66a3bb8ad29d1ec5d0e52d99fc180e1fe", subdirectory = "packages/veilkit" }
 
 [project.optional-dependencies]
 image-ocr = ["rapidocr>=3.8,<4", "onnxruntime>=1.19,<2"]
