@@ -142,7 +142,7 @@ jobs:
           else
             gh release upload "$TAG" SHA256SUMS
           fi
-          gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Ei '\.(dmg|exe)$' | grep -Eiv -- '-test\.(dmg|exe)$' | sort > installer-names.txt
+          gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Ei '\.(dmg|exe)$' | grep -Eiv -- '-test\.(dmg|exe)$' | grep -Eiv '^pooka-(macos-arm64\.dmg|windows-x64\.exe)$' | sort > installer-names.txt
           printf '%s\n' "pooka-${TAG#v}-macos-arm64.dmg" "pooka-${TAG#v}-windows-x64.exe" | sort | diff - installer-names.txt
       - uses: actions/checkout@v7
         with:
@@ -152,25 +152,7 @@ jobs:
           sparse-checkout: |
             .github/scripts
             desktop
-      - name: Create a token for the public downloads repository
-        id: downloads-token
-        uses: actions/create-github-app-token@v2
-        with:
-          app-id: ${{ vars.RELEASE_APP_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          owner: pooka-dev
-          repositories: pooka-downloads
-          permission-contents: write
-      - name: Publish the private archive
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          is_draft=$(gh release view "$TAG" --json isDraft --jq .isDraft)
-          if [[ "$is_draft" == true ]]; then
-            gh release edit "$TAG" --draft=false --latest
-          fi
       - name: Publish the public download assets
         env:
-          GH_TOKEN: ${{ steps.downloads-token.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
         run: node publisher/.github/scripts/publish-desktop-release.mjs "$TAG" candidate SHA256SUMS public-assets

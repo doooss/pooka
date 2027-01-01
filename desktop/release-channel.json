@@ -1,5 +1,5 @@
 {
-  "repository": "pooka-dev/pooka-downloads",
+  "repository": "doooss/pooka",
   "installers": {
     "darwin-arm64": "pooka-macos-arm64.dmg",
     "win32-x64": "pooka-windows-x64.exe"

@@ -1915,7 +1915,7 @@ requires-dist = [
     { name = "tqdm", specifier = ">=4.66.0" },
     { name = "tzdata", marker = "sys_platform == 'win32'", specifier = ">=2025.1" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.43.0" },
-    { name = "veilkit", git = "https://github.com/pooka-dev/veilkit-oss.git?subdirectory=packages%2Fveilkit&rev=806320c66a3bb8ad29d1ec5d0e52d99fc180e1fe" },
+    { name = "veilkit", git = "https://github.com/doooss/veilkit.git?subdirectory=packages%2Fveilkit&rev=806320c66a3bb8ad29d1ec5d0e52d99fc180e1fe" },
 ]
 provides-extras = ["image-ocr", "archify-mcp", "korean-ner"]
 
@@ -3260,7 +3260,7 @@ wheels = [
 [[package]]
 name = "veilkit"
 version = "0.1.1"
-source = { git = "https://github.com/pooka-dev/veilkit-oss.git?subdirectory=packages%2Fveilkit&rev=806320c66a3bb8ad29d1ec5d0e52d99fc180e1fe#806320c66a3bb8ad29d1ec5d0e52d99fc180e1fe" }
+source = { git = "https://github.com/doooss/veilkit.git?subdirectory=packages%2Fveilkit&rev=806320c66a3bb8ad29d1ec5d0e52d99fc180e1fe#806320c66a3bb8ad29d1ec5d0e52d99fc180e1fe" }
 
 [[package]]
 name = "virtualenv"

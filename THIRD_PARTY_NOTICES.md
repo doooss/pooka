@@ -15,7 +15,7 @@ notice in the desktop bundle.
 
 ## VeilKit — MIT
 
-POOKA uses three portions of the [VeilKit](https://github.com/pooka-dev/veilkit-oss)
+POOKA uses three portions of the [VeilKit](https://github.com/doooss/veilkit)
 Python source. The source paths below are relative to VeilKit's
 `packages/veilkit/src/veilkit/` directory.
 
